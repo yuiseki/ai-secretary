@@ -41,6 +41,10 @@ These rules apply only to this repository (`/home/yuiseki/Workspaces`) and its s
   - 母艦 yuisekin-z は swap が無く、常駐 LLM と k3s も載っている。上限が無いと、カーネルの OOM が無関係なサービスを殺すか、機械ごと止まる
   - 必要量は書いた本人にも読めない。2026-11-04 には DuckDB の相関サブクエリが総当たりに展開され、1 本で 40 GB を使い切って母艦が落ちた
   - DuckDB の `memory_limit` や小さな標本での試走は、上限の代わりにならない
+- 裏の処理の終わりを、プロセス名やコマンド行の一致 (`pgrep -f`、`pkill -f`) で待たない、止めない
+  - 待機自身のコマンド行 (`bash -c "<文字列全部>"`、ssh が渡す文字列) が pattern に一致して、永久に待つか自分を殺す。2026-10-15 には終わりの通知が来ず、GPU が一晩遊んだ
+  - 待つときは、起動した本体の PID を確かめてから `tail --pid=<PID> -f /dev/null` で待つか、ログや成果物の中身 (`== done ==` など) で判定する。止めるときは PID か `systemctl stop`
+  - 待つ前に「この条件は、対象以外の何に一致しうるか」を考える。ssh の接続失敗、古いリビジョン、push 直後の `gh run list` も同じ構図。実例は `shell-waiting-pitfalls` スキル
 - amem を最大限活用する
   - amem はコーディングAIエージェントが長期間・長時間に渡って自律的かつ継続的に作業をするための重要なツール
   - 自分の作業・活動の進捗について amem を使って適切に記録しておくこと
