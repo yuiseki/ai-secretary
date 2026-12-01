@@ -1,6 +1,13 @@
 {
   "version": 2,
   "skills": {
+    "anything-frontend-art-direction": {
+      "source": "RNA4219/anything-frontend-art-direction",
+      "commit": "046e42c7de149373993109cf4a211a577b1c3bcc",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6b1cbe639f3f09e19e47c90222dccbeb970578691ca00931a10e4920cb7d6aa7"
+    },
     "colab-operator": {
       "source": "googlecolab/google-colab-cli",
       "sourceType": "github",
@@ -38,6 +45,13 @@
       "source": "remotion-dev/skills",
       "sourceType": "github",
       "computedHash": "0eac2aa55e40c976dba642918fddde53308b053e7ae5cd42339810d2e8ada6f6"
+    },
+    "sakurai": {
+      "source": "kociden/sakurai-skill",
+      "commit": "913dc46b9dedc5e0b12e3834d25d684cf8213f87",
+      "sourceType": "github",
+      "skillPath": "skills/sakurai/SKILL.md",
+      "computedHash": "dd8b914ca789eb94e5f5378b176279144c8b992e72d9d81965e66a93949db432"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",

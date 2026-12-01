@@ -33,6 +33,10 @@ node_modules/
 
 remotion-*
 
+# No licence upstream (kociden/sakurai-skill): keep local, do not redistribute.
+# Restore with: cd skill-registry && npx skills experimental_install
+skill-registry/.agents/skills/sakurai/
+
 # Antigravity CLI: symlink to a per-machine project file under ~/.gemini
 .antigravitycli/
 
