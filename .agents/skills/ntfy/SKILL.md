@@ -28,10 +28,11 @@ description: Send an ntfy push notification to call the user when work reaches a
 ## 手順
 0. `ASEE` が利用可能なら、まず以下を試す。
    ```bash
-   python3 /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/call_owner.py \
+   /home/yuiseki/Workspaces/repos/__yuiseki/_yuiclaw/asee/python/.venv/bin/python \
+     /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/call_owner.py \
      --message "ユイさま、動作確認のお願いがあります"
    ```
-   `mode` が `speech` なら、そのまま待機する。`mode` が `ntfy` のときだけ以降の手順へ進む。
+   `mode` が `speech` なら、そのまま待機する。`mode` が `ntfy` のとき、またはスクリプトがエラーで終わったときは以降の手順へ進む。
 1. `.env` ファイルまたはシステム環境変数から `NTFY_TOPIC` を取得する。
 2. 以下の `curl` コマンドを使用して通知を送信する。
    ```bash

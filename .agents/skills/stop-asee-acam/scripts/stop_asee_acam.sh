@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="/home/yuiseki/Workspaces"
-ASEE_ROOT="${ROOT}/repos/asee"
-ACAM_ROOT="${ROOT}/repos/acam"
+ASEE_ROOT="${ROOT}/repos/__yuiseki/_yuiclaw/asee"
+ACAM_ROOT="${ROOT}/repos/__yuiseki/_yuiclaw/acam"
 
 STATUS_ONLY=0
 DRY_RUN=0
@@ -64,7 +64,7 @@ show_status() {
   echo "DISPLAY=${DISPLAY}"
   echo
   echo "[processes]"
-  ps -efww | rg -i 'asee\.video_server|repos/asee/electron|acam\.cli serve-webrtc|repos/acam/electron|asee_tmp_main|acam_tmp_main' || true
+  ps -efww | rg -i 'asee\.video_server|repos/__yuiseki/_yuiclaw/asee/electron|acam\.cli serve-webrtc|repos/__yuiseki/_yuiclaw/acam/electron|asee_tmp_main|acam_tmp_main' || true
   echo
   echo "[tmux]"
   tmux ls 2>/dev/null | rg '(^asee-bg:|^acam-bg:)' || true

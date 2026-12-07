@@ -90,7 +90,7 @@ curl -fsS http://127.0.0.1:9992/json/version
 
 ### 3) 字幕オーバーレイ + lock screen を起動（`acaption-overlay` / `asec-lock-screen`）
 
-字幕表示は `repos/acaption`、lock screen は `repos/asec` を使います。日常の起動責務は `yuiclaw voice-command operator ...` に寄せ、backend は当面 `yuiclaw voice-command operator` が担います。
+字幕表示は `repos/__yuiseki/_yuiclaw/acaption`、lock screen は `repos/__yuiseki/_yuiclaw/asec` を使います。日常の起動責務は `yuiclaw voice-command operator ...` に寄せ、backend は当面 `yuiclaw voice-command operator` が担います。
 
 ```bash
 yuiclaw voice-command operator start-overlay
@@ -180,23 +180,23 @@ yuiclaw voice-command operator logs-overlay
 - moonshine バックエンドは音声キャプチャに `ffmpeg`（`parec` 不要）を使用します
 - biometric lock は既定で有効です。無効化したいときだけ `WHISPER_AGENT_BIOMETRIC_LOCK=0` を付けます
 - `WHISPER_AGENT_SPEAKER_ID=1` で ECAPA-TDNN 声紋認証を有効化（お嬢様のみコマンド実行可能）
-  - マスターボイスプリント: `repos/ahear/python/src/ahear/models/master_voiceprint.npy`
+  - マスターボイスプリント: `repos/__yuiseki/_yuiclaw/ahear/python/src/ahear/models/master_voiceprint.npy`
   - 閾値: `WHISPER_AGENT_SPEAKER_THRESHOLD`（既定 0.60、ライブマイク実測値 0.63〜0.78）
   - 認証失敗時: 「声紋認証に失敗しました。もう一度お試しください。」と返答してコマンドをブロック
   - マスター再生成: `cd tmp/whispercpp-listen && python3 prototype_speaker_id.py`
 
 ### 5) ASEE Viewer（ウェブカメラ + 顔認識オーバーレイ）を起動（tmux 管理）
 
-ASEE Viewer は `repos/asee/tmp_main.sh` が起動する Electron viewer + Python backend の組です。
+ASEE Viewer は `repos/__yuiseki/_yuiclaw/asee/tmp_main.sh` が起動する Electron viewer + Python backend の組です。
 
-`repos/asee/tmp_main.sh restart` を `tmux` セッション `asee-bg` から実行します。
+`repos/__yuiseki/_yuiclaw/asee/tmp_main.sh restart` を `tmux` セッション `asee-bg` から実行します。
 内部では backend と Electron viewer を起動し、PID を `/tmp/asee_tmp_main_8765.pids` に保存します。
 その後 `layout --full-screen → --backmost` で `ASEE Viewer` ウィンドウを全画面・最背面（壁紙代わり）に配置します。
 
 ```bash
 tmux has-session -t asee-bg 2>/dev/null && tmux kill-session -t asee-bg || true
 tmux new-session -d -s asee-bg \
-  "bash -lc 'cd ~/Workspaces/repos/asee && DISPLAY=${DESKTOP_DISPLAY} XAUTHORITY=\"$HOME/.Xauthority\" bash tmp_main.sh restart --port 8765 --cameras 0,2,4,6 --capture-profile 720p --opencv-threads 1 && bash tmp_main.sh layout --port 8765 --full-screen && bash tmp_main.sh layout --port 8765 --backmost; exec bash'"
+  "bash -lc 'cd ~/Workspaces/repos/__yuiseki/_yuiclaw/asee && DISPLAY=${DESKTOP_DISPLAY} XAUTHORITY=\"$HOME/.Xauthority\" bash tmp_main.sh restart --port 8765 --cameras 0,2,4,6 --capture-profile 720p --opencv-threads 1 && bash tmp_main.sh layout --port 8765 --full-screen && bash tmp_main.sh layout --port 8765 --backmost; exec bash'"
 ```
 
 `tmp_main.sh` の呼び出し内容（参考）:
@@ -220,7 +220,7 @@ curl -fsS http://localhost:8765/status
 手動でウィンドウレイアウトを変更したい場合:
 
 ```bash
-cd ~/Workspaces/repos/asee
+cd ~/Workspaces/repos/__yuiseki/_yuiclaw/asee
 
 # 前面に出す（ウェブカメラが見たいとき）
 DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh layout --port 8765 --frontmost
@@ -238,12 +238,12 @@ DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh layout --port 8765 --backmost
 停止したい場合:
 
 ```bash
-cd ~/Workspaces/repos/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh stop --port 8765
+cd ~/Workspaces/repos/__yuiseki/_yuiclaw/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh stop --port 8765
 ```
 
 補足:
 
-- `repos/asee/electron` が公式 viewer で、ウィンドウ caption は `ASEE Viewer`
+- `repos/__yuiseki/_yuiclaw/asee/electron` が公式 viewer で、ウィンドウ caption は `ASEE Viewer`
 - `--cameras 0,2,4,6 --capture-profile 720p --opencv-threads 1` を現行の実用構成として使う（実際のデバイス番号は環境依存）
 - 音声コマンド `システム、ウェブカメラが見たい` 等でも制御可能（`whisper-agent` 運用中の場合）
 
@@ -315,12 +315,12 @@ python3 /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/cal
 - `tmp_main.sh restart` が失敗しているか、まだ起動中
 - `tmux capture-pane -pt asee-bg -S -40` でログを確認
 - `DISPLAY` が合っていないと Electron viewer が開かない（step 0 で確認した値を使うこと）
-- 手動で再起動: `cd ~/Workspaces/repos/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh restart --port 8765 --cameras 0,2,4,6 --capture-profile 720p --opencv-threads 1`
+- 手動で再起動: `cd ~/Workspaces/repos/__yuiseki/_yuiclaw/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh restart --port 8765 --cameras 0,2,4,6 --capture-profile 720p --opencv-threads 1`
 
 ### 6) ASEE Viewer が前面に出たまま戻らない
 
 - `--backmost` の KWin スクリプトが効いていない可能性
-- 手動で最背面に: `cd ~/Workspaces/repos/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh layout --port 8765 --backmost`
+- 手動で最背面に: `cd ~/Workspaces/repos/__yuiseki/_yuiclaw/asee && DISPLAY=${DESKTOP_DISPLAY} bash tmp_main.sh layout --port 8765 --backmost`
 
 ## 関連スキル
 

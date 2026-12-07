@@ -13,9 +13,9 @@ from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[4]
 for relative in (
-    "repos/asee/python/src",
-    "repos/acaption/python/src",
-    "repos/asay/python/src",
+    "repos/__yuiseki/_yuiclaw/asee/python/src",
+    "repos/__yuiseki/_yuiclaw/acaption/python/src",
+    "repos/__yuiseki/_yuiclaw/asay/python/src",
 ):
     candidate = str(ROOT / relative)
     if candidate not in sys.path:

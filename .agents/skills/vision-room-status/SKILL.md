@@ -28,5 +28,5 @@ DISPLAY=:0 import -window "$WIN_ID" /tmp/vision_room.png
 ```
 
 ## 補足
-- `WIN_ID` が空の場合は ASEE Viewer ウィンドウが存在しない。先に `repos/asee/tmp_main.sh` で起動する。
+- `WIN_ID` が空の場合は ASEE Viewer ウィンドウが存在しない。先に `repos/__yuiseki/_yuiclaw/asee/tmp_main.sh` で起動する。
 - 既定モデルは `qwen3.5:4b`。

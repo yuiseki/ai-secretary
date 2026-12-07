@@ -5,7 +5,7 @@ description: ASEE と ACAM の backend / viewer を停止する。ユーザー�
 
 # stop-asee-acam
 
-`ASEE Viewer` と `ACAM Viewer` は通常 `repos/asee/tmp_main.sh` / `repos/acam/tmp_main.sh` と `tmux` セッションで起動されます。
+`ASEE Viewer` と `ACAM Viewer` は通常 `repos/__yuiseki/_yuiclaw/asee/tmp_main.sh` / `repos/__yuiseki/_yuiclaw/acam/tmp_main.sh` と `tmux` セッションで起動されます。
 停止時はまずその経路を使い、孤児化したプロセスだけ fallback で掃除します。
 
 ## 実行
