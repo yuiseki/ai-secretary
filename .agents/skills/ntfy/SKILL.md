@@ -40,6 +40,7 @@ description: Send an ntfy push notification to call the user when work reaches a
    curl -d "<通知内容>" ntfy.sh/<NTFY_TOPIC>
    ```
 3. 通知内容には、何が終わったのか、何を確認してほしいのかを簡潔に含める。
+4. ntfy は届くまでに少し遅れることがある (2026-12-07 に持ち主が確かめた)。送った直後に返事が無くても、送り直さない。
 
 ## 使用例
 - 「マイルストーン1の全タスクが完了しました。最終的な動作確認をお願いします ✨️」

@@ -1,6 +1,6 @@
 # Discord への転送
 
-`~/.config/yuiclaw/.env` を読み込んでから `amem keep` すると、記録が Discord にも流れる (`acomm --discord --agent` 経由)。2026-12-07 に、`set -a` を付けない `source ~/.config/yuiclaw/.env; amem keep ...` で届くことを持ち主が確かめた。 ただし `.env` の行には `export` が無いので、`source` だけでは子プロセスに変数が渡らない。amem 以外の Python のスクリプト (`call_owner.py` など) に渡すときは `set -a; source ~/.config/yuiclaw/.env; set +a` にする。
+`~/.config/yuiclaw/.env` を読み込んでから `amem keep` すると、記録が Discord にも流れる (`acomm --discord --agent` 経由)。2026-12-07 に、`set -a` を付けない `source ~/.config/yuiclaw/.env; amem keep ...` で届くことを持ち主が確かめた。ただし `.env` の行には `export` が無いので、`source` だけでは子プロセスに変数が渡らない。amem 以外の Python のスクリプト (`call_owner.py` など) に渡すときは `set -a; source ~/.config/yuiclaw/.env; set +a` にする。
 
 ```bash
 source ~/.config/yuiclaw/.env; amem keep "<何をしたか>" --kind activity --source claude
