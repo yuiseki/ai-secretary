@@ -19,7 +19,7 @@ description: "Ubuntu/KDE デスクトップを再起動したあとに、この�
 ## 前提
 
 - KDE Plasma デスクトップにログイン済み
-- 実際に有効な `DISPLAY` を確認して GUI 操作できる（再起動後に `:0` / `:1` が変わることがある）
+- 実際に有効な `DISPLAY` を確認して GUI 操作できる（再起動のたびに `:0` と `:1` を行き来する）
 - `tmux`, `curl`, `jq`, `python3` 利用可能
 
 ## 重要ルール
@@ -32,21 +32,14 @@ description: "Ubuntu/KDE デスクトップを再起動したあとに、この�
 
 ### 0) 有効な `DISPLAY` を確認（重要）
 
-再起動後は `DISPLAY` が `:0` になることがあるため、固定値 `:1` を前提にしない。
+再起動のたびに `DISPLAY` は `:0` と `:1` を行き来するので、決め打ちしない。今の画面を調べて、以降のコマンドで使う。
 
 ```bash
-for d in :0 :1 :2; do
-  echo "== $d =="
-  DISPLAY="$d" XAUTHORITY="$HOME/.Xauthority" xdpyinfo >/dev/null 2>&1 && echo ok || echo ng
-done
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+export DESKTOP_DISPLAY="$DISPLAY"
 ```
 
-`ok` になった値を以降のコマンドで使う（例: `:0`）。
-
-```bash
-export DESKTOP_DISPLAY=:0
-export XAUTHORITY="$HOME/.Xauthority"
-```
+調べ方 (plasmashell の環境変数、だめなら `:0` から `:3` を `xdpyinfo` で試す) は `desktop-windows-layout` スキルの `scripts/desktop_env.sh`。
 
 ### 1) VOICEVOX (VOICEBOX) を起動（`tmux` 推奨, API :50021）
 

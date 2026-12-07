@@ -29,7 +29,7 @@ bash .agents/skills/world-situation-monitor/scripts/arrange_world_situation_moni
 
 What the script does:
 
-- Detects the active X11 screen size from `DISPLAY=:0` by default
+- Detects the live desktop display with `desktop-windows-layout/scripts/desktop_env.sh` (it moves between `:0` and `:1` across reboots), then its screen size
 - Finds existing windows by `WM_CLASS` (`crx_<app-id>.Chromium`)
 - Launches missing apps from the installed `.desktop` shortcuts in `~/.local/share/applications`
 - Places the windows into the fixed slots below
@@ -53,8 +53,9 @@ The script uses these installed shortcuts:
 After running, verify with:
 
 ```bash
-DISPLAY=:0 wmctrl -lx
-DISPLAY=:0 wmctrl -lpG
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+wmctrl -lx
+wmctrl -lpG
 ```
 
 Use `--dry-run` if you only want to inspect what would happen:

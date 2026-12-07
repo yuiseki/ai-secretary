@@ -12,7 +12,8 @@ description: デスクトップ全体のスクリーンショットを撮影し�
 ## 実行手順
 1. デスクトップ全体を撮影する。
 ```bash
-DISPLAY=:0 scrot /tmp/vision_desktop.png
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+scrot /tmp/vision_desktop.png
 ```
 
 2. 画像を Vision で解析する。

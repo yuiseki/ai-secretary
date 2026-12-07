@@ -1,6 +1,6 @@
 # 通知音、効果音と、聞こえないときの切り分け
 
-KDE Plasma (X11) と PipeWire (PulseAudio 互換)。2026-12-07 の X の画面は `DISPLAY=:0` (`XAUTHORITY=/run/user/1000/gdm/Xauthority`)。以前は `:1` だったので、`xdpyinfo` で確かめてから使う。
+KDE Plasma (X11) と PipeWire (PulseAudio 互換)。画面番号は再起動のたびに `:0` と `:1` を行き来するので、`DISPLAY` が要るコマンドの前には `eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"` で今の画面を調べる。
 
 ## 出力先 (sink) を先に見る
 

@@ -24,8 +24,9 @@ curl -fsS http://127.0.0.1:9992/json/list | jq '.[] | {type,title,url}'
 確認（プロセス/ウィンドウ存在）:
 
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 pgrep -af '^/opt/VacuumTube/vacuumtube( |$)'
-DISPLAY=:1 wmctrl -l | rg -i 'VacuumTube'
+wmctrl -l | rg -i 'VacuumTube'
 ```
 
 ## 重要ルール
@@ -73,9 +74,12 @@ pkill -TERM -f '^/opt/VacuumTube/vacuumtube( |$)' || true
 VacuumTube を長時間運用する場合は、`tmux` でデタッチ起動しておくと安定します。
 
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 tmux new-session -d -s vacuumtube-bg \
-  "bash -lc 'export VACUUMTUBE_DISPLAY=:1; export XAUTHORITY=\"$HOME/.Xauthority\"; exec ~/vacuumtube.sh'"
+  "bash -lc 'export VACUUMTUBE_DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY; exec ~/vacuumtube.sh'"
 ```
+
+外側の二重引用符の中で `$DISPLAY` と `$XAUTHORITY` が今の値に展開されてから tmux に渡る。
 
 確認:
 
@@ -114,7 +118,7 @@ VacuumTube の「起動操作」は、**プロセス起動だけでなく**次�
 起動後は `desktop-windows-layout` スキルの手順で右上タイルに配置する。
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WIN_ID=$(wmctrl -l | awk '/VacuumTube$/ {print $1; exit}')
 xdotool windowactivate --sync "$WIN_ID"
 timeout 2s qdbus org.kde.kglobalaccel /component/kwin \
@@ -135,14 +139,15 @@ wmctrl -lG | awk -v id="$WIN_ID" '$1==id {print}'
   - そのまま `~/vacuumtube.sh` を起動すると、VacuumTube が `localhost:10.0` を使おうとして失敗する
   - 実測エラー例: `Missing X server or $DISPLAY`
 - 対策:
-  - `VACUUMTUBE_DISPLAY=:1` を明示する（上記コマンド）
-  - 必要に応じて `XAUTHORITY="$HOME/.Xauthority"` も明示する
+  - `desktop_env.sh` で調べた画面を `VACUUMTUBE_DISPLAY` と `XAUTHORITY` に入れて渡す（上記コマンド）
+  - 画面番号は再起動のたびに `:0` と `:1` を行き来するので決め打ちしない。`~/vacuumtube.sh` は `VACUUMTUBE_DISPLAY` も `DISPLAY` も無いと `:1` を使う
 
 失敗時のログ確認用（セッションが即終了する場合）:
 
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 tmux new-session -d -s vacuumtube-bg-debug \
-  "bash -lc 'export VACUUMTUBE_DISPLAY=:1; export XAUTHORITY=\"$HOME/.Xauthority\"; ~/vacuumtube.sh; ec=$?; echo EXIT:$ec; sleep 20'"
+  "bash -lc 'export VACUUMTUBE_DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY; ~/vacuumtube.sh; ec=\$?; echo EXIT:\$ec; sleep 20'"
 tmux capture-pane -pt vacuumtube-bg-debug:0 -S -80
 ```
 
@@ -226,7 +231,8 @@ const v =
 例（前面化）:
 
 ```bash
-DISPLAY=:1 wmctrl -a VacuumTube
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+wmctrl -a VacuumTube
 ```
 
 ## よくある失敗と対処
@@ -234,7 +240,7 @@ DISPLAY=:1 wmctrl -a VacuumTube
 - `curl http://127.0.0.1:9992/json/version` が失敗:
   - VacuumTube が remote debugging なしで起動している
   - `~/vacuumtube.sh` で起動し直す
-  - `tmux` 起動時は `VACUUMTUBE_DISPLAY=:1` 指定を確認
+  - `tmux` 起動時に `VACUUMTUBE_DISPLAY` が今の画面 (`desktop_env.sh` の出力) と合っているかを確認
 - `json/list` に `youtube.com/tv` がない:
   - 起動直後の読み込み途中。数秒待って再試行
 - クリックしても遷移しない:

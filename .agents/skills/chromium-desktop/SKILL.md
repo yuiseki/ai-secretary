@@ -23,75 +23,60 @@ sudo apt-get install -y wmctrl xdotool xclip scrot
 ### 1. Chromiumを起動
 
 ```bash
-DISPLAY=:1 chromium-browser --new-window "https://example.com" &
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+chromium-browser --new-window "https://example.com" &
 sleep 3
-DISPLAY=:1 wmctrl -l | grep -i chromium
+wmctrl -l | grep -i chromium
 ```
 
 ### 2. ウィンドウをフォーカス
 
 ```bash
-DISPLAY=:1 wmctrl -a "ページタイトル - Chromium"
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+wmctrl -a "ページタイトル - Chromium"
 ```
 
 ### 3. URLナビゲーション
 
 **ASCII URLの場合（xdotool type）:**
 ```bash
-DISPLAY=:1 xdotool key ctrl+l
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+xdotool key ctrl+l
 sleep 0.3
-DISPLAY=:1 xdotool type --clearmodifiers "https://example.com"
+xdotool type --clearmodifiers "https://example.com"
 sleep 0.3
-DISPLAY=:1 xdotool key Return
+xdotool key Return
 ```
 
 **日本語・特殊文字を含むURLの場合（xclip経由）:**
 ```bash
-echo -n "https://ja.wikipedia.org/wiki/東京都" | DISPLAY=:1 xclip -selection clipboard
-DISPLAY=:1 xdotool key ctrl+l
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+echo -n "https://ja.wikipedia.org/wiki/東京都" | xclip -selection clipboard
+xdotool key ctrl+l
 sleep 0.3
-DISPLAY=:1 xdotool key ctrl+a
-DISPLAY=:1 xdotool key ctrl+v
+xdotool key ctrl+a
+xdotool key ctrl+v
 sleep 0.3
-DISPLAY=:1 xdotool key Return
+xdotool key Return
 ```
 
 ### 4. スクリーンショットで確認
 
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 sleep 3
-DISPLAY=:1 scrot /tmp/screenshot.png
+scrot /tmp/screenshot.png
 # Read ツールで画像ファイルを読み込み、内容を目視確認する
 ```
 
 ## 重要なコツ（ハマりやすい落とし穴）
 
-### コマンドは1行ずつ実行する
-`&&` で繋ぐと `DISPLAY=:1` が後続コマンドに正しく渡らないことがある。
-Bashツール呼び出しを分けるか、改行区切りで記述する。
-
-```bash
-# NG: 失敗することがある
-DISPLAY=:1 xdotool key ctrl+l && sleep 0.3 && DISPLAY=:1 xdotool type "url"
-
-# OK
-DISPLAY=:1 xdotool key ctrl+l
-sleep 0.3
-DISPLAY=:1 xdotool type --clearmodifiers "url"
-```
+### 画面 (DISPLAY) は毎回調べて export する
+`DISPLAY` は再起動のたびに `:0` と `:1` を行き来するので、決め打ちしない。Bash ツールの呼び出しをまたぐと環境変数は消えるので、呼び出しごとに先頭で `eval "$(.../desktop_env.sh)"` する。`export` されるので、`&&` やパイプ (`echo ... | xclip`) の先のコマンドにも渡る。以前の `DISPLAY=:1 cmd` の形は、その 1 コマンドにしか効かず、`&&` の後やパイプの片側で抜けていた。
 
 ### 日本語入力は必ずxclip経由
 `xdotool type` は日本語・マルチバイト文字で文字化け・欠落が発生する。
 必ず `xclip -selection clipboard` → `ctrl+v` 貼り付けを使う。
-
-### xclipのパイプ時はDISPLAY指定を忘れない
-```bash
-# NG
-DISPLAY=:1 echo -n "text" | xclip -selection clipboard
-
-# OK
-echo -n "text" | DISPLAY=:1 xclip -selection clipboard
-```
 
 ### sleepで待機を入れる
 - キー操作間: `sleep 0.3`
@@ -100,16 +85,17 @@ echo -n "text" | DISPLAY=:1 xclip -selection clipboard
 ## よく使うキー操作
 
 ```bash
-DISPLAY=:1 xdotool key ctrl+l      # アドレスバーにフォーカス
-DISPLAY=:1 xdotool key ctrl+t      # 新規タブ
-DISPLAY=:1 xdotool key ctrl+w      # タブを閉じる
-DISPLAY=:1 xdotool key ctrl+r      # リロード
-DISPLAY=:1 xdotool key ctrl+f      # ページ内検索
-DISPLAY=:1 xdotool key Return      # Enter
-DISPLAY=:1 xdotool key Escape      # Escape
-DISPLAY=:1 xdotool key space       # 下スクロール（1ページ分）
-DISPLAY=:1 xdotool key ctrl+End    # ページ最下部へ
-DISPLAY=:1 xdotool key ctrl+Home   # ページ最上部へ
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+xdotool key ctrl+l      # アドレスバーにフォーカス
+xdotool key ctrl+t      # 新規タブ
+xdotool key ctrl+w      # タブを閉じる
+xdotool key ctrl+r      # リロード
+xdotool key ctrl+f      # ページ内検索
+xdotool key Return      # Enter
+xdotool key Escape      # Escape
+xdotool key space       # 下スクロール（1ページ分）
+xdotool key ctrl+End    # ページ最下部へ
+xdotool key ctrl+Home   # ページ最上部へ
 ```
 
 ## 座標クリック
@@ -117,8 +103,9 @@ DISPLAY=:1 xdotool key ctrl+Home   # ページ最上部へ
 スクリーンショットで座標を確認してからクリックする。
 
 ```bash
-DISPLAY=:1 xdotool mousemove 960 400
-DISPLAY=:1 xdotool click 1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+xdotool mousemove 960 400
+xdotool click 1
 ```
 
 ## playwright-cli との使い分け

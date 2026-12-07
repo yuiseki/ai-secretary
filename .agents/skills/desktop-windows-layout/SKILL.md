@@ -1,6 +1,6 @@
 ---
 name: desktop-windows-layout
-description: "X11/KDE デスクトップ（主に DISPLAY=:1）で、スクリーンショット撮影・ウィンドウ一覧/座標確認・移動/リサイズ・KWin クイックタイル・全画面化/復元を行う。ユーザーが『いまの画面のレイアウト確認して』『このウィンドウを右下に移動して』『全画面にして10秒後に戻して』など依頼したときに使う。"
+description: "X11/KDE デスクトップで、スクリーンショット撮影・ウィンドウ一覧/座標確認・移動/リサイズ・KWin クイックタイル・全画面化/復元を行う。ユーザーが『いまの画面のレイアウト確認して』『このウィンドウを右下に移動して』『全画面にして10秒後に戻して』など依頼したときに使う。"
 ---
 
 # desktop-windows-layout Skill
@@ -10,7 +10,7 @@ description: "X11/KDE デスクトップ（主に DISPLAY=:1）で、スクリ�
 
 ## 前提
 
-- 対象セッションは通常 `DISPLAY=:1`
+- 対象の画面番号は再起動のたびに `:0` と `:1` を行き来する。決め打ちせず、`scripts/desktop_env.sh` で毎回調べる
 - 利用コマンド（よく使う順）:
   - `wmctrl`
   - `xdotool`
@@ -21,8 +21,9 @@ description: "X11/KDE デスクトップ（主に DISPLAY=:1）で、スクリ�
 
 ## 重要ルール
 
-- `DISPLAY` を明示する（SSH 転送の `DISPLAY=localhost:10.0` に引っ張られない）
-  - 例: `export DISPLAY=:1`
+- Bash の呼び出しごとに、先頭で今の画面を調べて export する（SSH 転送の `DISPLAY=localhost:10.0` や古い値に引っ張られない）
+  - `eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"`
+  - plasmashell の環境変数から `DISPLAY` と `XAUTHORITY` を読み、読めなければ `:0` から `:3` を `xdpyinfo` で試す。テストは `scripts/test_desktop_env.sh`
 - 操作前に対象ウィンドウIDを取得して固定する（タイトル曖昧一致の事故を避ける）
 - 操作後は必ず座標/サイズ/状態を再確認する
 - `Esc`/キー連打でアプリの状態遷移が不安定になるケースがあるので、レイアウト操作は WM 側コマンド優先
@@ -44,7 +45,7 @@ description: "X11/KDE デスクトップ（主に DISPLAY=:1）で、スクリ�
 ### 例
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 TS=$(date +%Y%m%d-%H%M%S)
 OUT=/tmp/desktop-layout-$TS.png
 scrot "$OUT"
@@ -58,7 +59,7 @@ file "$OUT"
 タイトルから拾ってすぐ使わず、**ID を変数に固定**してから操作する。
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WIN_ID=$(wmctrl -l | awk '/VacuumTube$/ {print $1; exit}')
 wmctrl -lG | awk -v id="$WIN_ID" '$1==id {print}'
 xdotool getwindowgeometry --shell "$WIN_ID"
@@ -74,7 +75,7 @@ xdotool getwindowgeometry --shell "$WIN_ID"
 まず `wmctrl`、効かなければ `xdotool` を試す。
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WIN_ID=0x...
 wmctrl -i -r "$WIN_ID" -e 0,2048,1108,2048,1008 || true
 xdotool windowmove "$WIN_ID" 2048 1108 || true
@@ -109,7 +110,7 @@ qdbus org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.shortc
 また、実運用では `wmctrl -a` より `xdotool windowactivate --sync` の方が KWin ショートカット反映が安定する場合がある。
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WIN_ID=0x...
 xdotool windowactivate --sync "$WIN_ID"
 timeout 2s qdbus org.kde.kglobalaccel /component/kwin \
@@ -132,7 +133,7 @@ KWin ショートカットより `wmctrl` の EWMH fullscreen state 切替が安
 ### 10 秒だけ全画面化して戻す
 
 ```bash
-export DISPLAY=:1
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WIN_ID=0x...
 wmctrl -i -a "$WIN_ID" || true
 wmctrl -i -r "$WIN_ID" -b add,fullscreen
@@ -188,7 +189,7 @@ for (var i = 0; i < clients.length; i++) {
 
 実行コマンド:
 ```bash
-export DISPLAY=:0
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 PLUGIN="snap_$(date +%s)"
 qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "/tmp/quadrant_snap.js" "$PLUGIN"
 qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.start
@@ -199,14 +200,15 @@ qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$PLUGIN"
 ## 実務で使う確認コマンド集
 
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 # 一覧（位置・サイズ）
-DISPLAY=:1 wmctrl -lG
+wmctrl -lG
 
 # アクティブウィンドウ詳細
-DISPLAY=:1 xdotool getactivewindow getwindowname getwindowgeometry --shell
+xdotool getactivewindow getwindowname getwindowgeometry --shell
 
 # ウィンドウ状態（fullscreen など）
-DISPLAY=:1 xprop -id <WIN_ID> _NET_WM_STATE
+xprop -id <WIN_ID> _NET_WM_STATE
 
 # 画像サイズ確認
 file /tmp/desktop-layout-*.png
@@ -223,8 +225,8 @@ identify /tmp/desktop-layout-*.png  # ImageMagick があれば
   - 出力ではなく window geometry/state の変化で判定する
 - 位置は変わらないがサイズだけ変わる / その逆
   - WM が制約している。操作後に必ず再確認して結果ベースで報告
-- `DISPLAY` が `localhost:10.0` になっている
-  - `export DISPLAY=:1` を明示
+- `DISPLAY` が `localhost:10.0` や古い番号になっている
+  - `eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"` で今の画面に合わせる
 
 ## 成功条件（報告時）
 

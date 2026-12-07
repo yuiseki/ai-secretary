@@ -12,13 +12,15 @@ description: 指定ウィンドウだけをキャプチャして、Ollama Vision
 ## 実行手順
 1. 対象ウィンドウを一覧表示する。
 ```bash
-DISPLAY=:0 wmctrl -l
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+wmctrl -l
 ```
 
 2. 対象のウィンドウ ID を指定して撮影する。
 ```bash
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 WINDOW_ID="<ID>"
-DISPLAY=:0 import -window "$WINDOW_ID" /tmp/vision_window_detail.png
+import -window "$WINDOW_ID" /tmp/vision_window_detail.png
 ```
 
 3. 画像を Vision で解析する。

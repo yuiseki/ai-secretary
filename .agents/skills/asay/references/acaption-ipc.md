@@ -13,9 +13,12 @@ yuiclaw voice-command operator logs-overlay
 `start-overlay` が `acaption failed to become ready` で終わり、`logs-overlay` に `Missing X server or $DISPLAY` が出るときは、画面を明示する。サンドボックスの中など `/tmp/.X11-unix` が見えないと、自動の検出が効かない。
 
 ```bash
-CAPTION_OVERLAY_DISPLAY=:0 CAPTION_OVERLAY_XAUTHORITY=/run/user/1000/gdm/Xauthority \
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+CAPTION_OVERLAY_DISPLAY="$DISPLAY" CAPTION_OVERLAY_XAUTHORITY="$XAUTHORITY" \
   yuiclaw voice-command operator start-overlay
 ```
+
+画面番号は再起動のたびに `:0` と `:1` を行き来するので決め打ちしない。
 
 ## speak: 声と字幕
 

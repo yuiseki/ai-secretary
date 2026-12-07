@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DISPLAY_VALUE="${DISPLAY:-:0}"
+DISPLAY_VALUE=""  # empty: detect the live desktop with desktop_env.sh
 DRY_RUN=false
 LAUNCH_TIMEOUT_SEC=20
 
@@ -26,6 +26,12 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ -z "$DISPLAY_VALUE" ]]; then
+  # The display number moves between :0 and :1 across reboots; do not hard-code it.
+  eval "$("$(dirname "$0")/../../desktop-windows-layout/scripts/desktop_env.sh")"
+  DISPLAY_VALUE="$DISPLAY"
+fi
 
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then

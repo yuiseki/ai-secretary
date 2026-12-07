@@ -12,12 +12,14 @@ description: ASEE Viewer ウィンドウをキャプチャし、Ollama Vision �
 ## 実行手順
 1. ASEE Viewer のウィンドウ ID を取得する。
 ```bash
-WIN_ID="$(DISPLAY=:0 wmctrl -l | awk '/ASEE Viewer/{print $1; exit}')"
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+WIN_ID="$(wmctrl -l | awk '/ASEE Viewer/{print $1; exit}')"
 ```
 
 2. そのウィンドウを撮影する。
 ```bash
-DISPLAY=:0 import -window "$WIN_ID" /tmp/vision_room.png
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+import -window "$WIN_ID" /tmp/vision_room.png
 ```
 
 3. 画像を Vision で解析する。

@@ -54,7 +54,6 @@ description: "VacuumTube を2台目インスタンス（無音 / system-level mu
 
 ```bash
 .agents/skills/vacuumtube-silent-live-cam/scripts/start_silent_instance.sh \
-  --display :0 \
   --port 9993 \
   --session vacuumtube-bg-2 \
   --sink vacuumtube_silent

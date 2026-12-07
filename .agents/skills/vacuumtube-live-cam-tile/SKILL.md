@@ -168,7 +168,7 @@ node .agents/skills/vacuumtube-silent-live-cam/scripts/open_tv_channel_live_tile
 以下は `:9993-:9996` の PID を `lsof` で引き、4台を配置する一時スクリプト例。
 
 ```bash
-export DISPLAY=:0
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
 export XAUTHORITY="$HOME/.Xauthority"
 
 PID_9993=$(lsof -nP -iTCP:9993 -sTCP:LISTEN -t | head -n1)
@@ -212,7 +212,8 @@ qdbus org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$PLUGIN" >/de
 ### `wmctrl` での確認
 
 ```bash
-DISPLAY=:0 XAUTHORITY="$HOME/.Xauthority" wmctrl -lpG | rg 'VacuumTube'
+eval "$(/home/yuiseki/Workspaces/.agents/skills/desktop-windows-layout/scripts/desktop_env.sh)"
+wmctrl -lpG | rg 'VacuumTube'
 ```
 
 注意:
