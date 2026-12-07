@@ -42,16 +42,20 @@ node .agents/skills/vacuumtube/scripts/open_tv_channel_live_tile_fast.js \
 | 池袋 (サンシャイン60通り) | `https://www.youtube.com/tv/@%E3%82%B5%E3%83%B3%E3%82%B7%E3%83%A3%E3%82%A4%E3%83%B360%E9%80%9A%E3%82%8A%E3%83%A9%E3%82%A4%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9/streams#/browse?c=UCEloGRn_GCcr-I_6f5MYJPw` | `サンシャイン60通りライブカメラ` | `サンシャイン60通り\|池袋\|Sunshine\|ikebukuro` |
 | 秋葉原 (Cerevo) | `https://www.youtube.com/tv/@Cerevolivecamera/streams#/browse?c=UCrGS8VyrgCqYwaogH5bQpxQ` | `秋葉原ライブカメラ` | `秋葉原\|Akihabara\|Cerevo` |
 
-これまで使ってきた 4 台の割り当て (動画 ID は変わりうる):
+4 台の割り当て (2026-12-07 に開けたもの。ライブの動画 ID は配信が切り替わると変わるので、毎回上の表の検索で開く):
 
-| ポート | 場所 | 動画 ID |
+| ポート | 場所 | その日の動画 ID |
 |---|---|---|
-| 9993 | 渋谷 / FNN | `GN9jUOILYYI` |
-| 9994 | 秋葉原 / Cerevo | `Zq-D5z2n0EY` |
-| 9995 | 池袋 / サンシャイン60通り | `TiDOEJxGtJI` |
-| 9996 | 浅草 / TBS NEWS DIG | `urE7veQRlrQ` (だめなら三ノ輪 `MZEvlESu6I0`、横浜みなとみらい) |
+| 9993 | 渋谷 / FNN | `dfVK7ld38Ys` |
+| 9994 | 秋葉原 / Cerevo | `4cA_-WAm-SE` |
+| 9995 | 池袋 / サンシャイン60通り | `0HCO9fncu_4` |
+| 9996 | 新宿 / TBS NEWS DIG | `u7kCTaCX_J4` |
+
+以前 9996 に使っていた浅草 (TBS NEWS DIG、`urE7veQRlrQ`) は、2026-12-07 には `#/watch` がホームに戻されて開けなかった。予備に挙げていた三ノ輪 (`MZEvlESu6I0`) は、ライブカメラではなく「三ノ輪駅前ライブカメラ 跡地」の交通事故の動画になっていたので使わない。
 
 ## チャンネルごとの癖
+
+- 4 台とも「エラーが発生しました」「ログインすると YouTube を快適にご利用いただけます」と出る、またはアカウントの画面に `YuisekinTV` が無いときは、ログインが切れている。無音側はメインのプロファイルの複製なので、メイン (9992) で「アカウントを追加」から持ち主にログインし直してもらい、無音側を PID で止めて `start_silent_instance.sh` で起動し直す (複製が作り直される)。しばらく起動していないと切れる (2026-12-07)。
 
 - `#/browse` だけ (`c=` なし) だとタイルが 0 件になるか、数秒でホームに戻されておすすめのタイルが混ざる。必ず `#/browse?c=<チャンネル ID>`。
 - `/tv/@.../streams` だけだと TV のホーム (`#/`) に戻ることがある。
