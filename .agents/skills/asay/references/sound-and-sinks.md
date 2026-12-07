@@ -5,17 +5,31 @@ KDE Plasma (X11) と PipeWire (PulseAudio 互換)。2026-12-07 の X の画面�
 ## 出力先 (sink) を先に見る
 
 ```bash
-pactl info | sed -n 's/^Default Sink: //p'
+LC_ALL=C pactl info | sed -n 's/^Default Sink: //p'
 pactl list short sinks
 wpctl status
 ```
 
-sink の名前は構成で変わる。2026-12-07 には `alsa_output.pci-0000_04_00.1.pro-output-*` などの名前で、以前の `...hdmi-stereo` は無くなっていた。名前を決め打ちせず、毎回 `Default Sink` を読む。VacuumTube の音が出ている sink に揃えると、持ち主に届きやすい。ミュート (`MUTED`) と音量も見る。`State: SUSPENDED` はアイドルなら普通。
+この機械のロケールは日本語なので、`pactl` の出力は「デフォルトシンク」「ミュート」などの日本語になる。英語の見出しで絞り込むときは `LC_ALL=C` を付ける。付けないと `Default Sink` の取り出しが空になり、`--device=` が空のまま渡る。
+
+sink の名前は構成で変わる。名前を決め打ちせず、毎回 `Default Sink` を読む。ミュート (`Mute: yes`) と音量も見る。`State: SUSPENDED` はアイドルなら普通。
+
+## 既定の出力先が、何もつながっていない差し口を指していることがある (2026-12-07)
+
+NVIDIA の HDMI 音声が 2 枚 (`0000:04:00.1` と `0000:0a:00.1`) あり、どちらも Pro Audio のプロファイルで `pro-output-*` という sink になっている。既定が `04:00.1` の `pro-output-3` を指していたが、そのカードの HDMI は 4 つとも `not available` で、テレビは `0a:00.1` の 1 つ目の差し口につながっていた。しかも `0a:00.1` の sink は全部ミュートだった。コマンドは全部成功するのに、何も聞こえない。
+
+```bash
+LC_ALL=C pactl list cards | awk '/^Card/{c=$0} /hdmi-output/{print c" :: "$0}'   # available の差し口を探す
+pactl set-default-sink alsa_output.pci-0000_0a_00.1.pro-output-3
+pactl set-sink-mute alsa_output.pci-0000_0a_00.1.pro-output-3 0
+```
+
+この切り替えで、1kHz のテスト音と acaption 経由の声の両方が持ち主に聞こえた。既定を変えると VacuumTube など他のアプリの音も移る。
 
 ## 効果音を鳴らす
 
 ```bash
-SINK=$(pactl info | sed -n 's/^Default Sink: //p')
+SINK=$(LC_ALL=C pactl info | sed -n 's/^Default Sink: //p')
 paplay --device="$SINK" /usr/share/sounds/freedesktop/stereo/message.oga
 ```
 
@@ -41,7 +55,7 @@ with wave.open('/tmp/asay-tone-1khz.wav', 'wb') as w:
         v = int(32767 * 0.35 * math.sin(2 * math.pi * 1000 * i / 48000))
         w.writeframesraw(struct.pack('<hh', v, v))
 PY
-paplay --device="$(pactl info | sed -n 's/^Default Sink: //p')" /tmp/asay-tone-1khz.wav
+paplay --device="$(LC_ALL=C pactl info | sed -n 's/^Default Sink: //p')" /tmp/asay-tone-1khz.wav
 ```
 
 - これが聞こえなければ、出力先かミュートの問題。
