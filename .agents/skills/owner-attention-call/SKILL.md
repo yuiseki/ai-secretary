@@ -20,10 +20,13 @@ description: "手動確認や意思決定が必要になったときに、ASEE �
 ## 実行
 
 ```bash
+set -a; source ~/.config/yuiclaw/.env; set +a
 /home/yuiseki/Workspaces/repos/__yuiseki/_yuiclaw/asee/python/.venv/bin/python \
   /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/call_owner.py \
   --message "ユイさま、動作確認のお願いがあります"
 ```
+
+`.env` は `set -a` を付けて読み込む。`.env` の行には `export` が無いので、`source` だけでは `NTFY_TOPIC` が Python に渡らず、ntfy に切り替わったところで `NTFY_TOPIC is not configured` で落ちる (2026-12-07 に確かめた)。
 
 asee の仮想環境の Python で動かす。システムの python3 では、asee の `__init__` が顔認識のライブラリ (`facenet_pytorch`) を読み込もうとして起動しない。
 

@@ -28,7 +28,8 @@ description: Send an ntfy push notification to call the user when work reaches a
 ## 手順
 0. `ASEE` が利用可能なら、まず以下を試す。
    ```bash
-   /home/yuiseki/Workspaces/repos/__yuiseki/_yuiclaw/asee/python/.venv/bin/python \
+   set -a; source ~/.config/yuiclaw/.env; set +a
+/home/yuiseki/Workspaces/repos/__yuiseki/_yuiclaw/asee/python/.venv/bin/python \
      /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/call_owner.py \
      --message "ユイさま、動作確認のお願いがあります"
    ```

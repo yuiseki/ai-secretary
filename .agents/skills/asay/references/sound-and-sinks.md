@@ -1,6 +1,6 @@
 # 通知音、効果音と、聞こえないときの切り分け
 
-KDE Plasma (X11、普段は `DISPLAY=:1`) と PipeWire (PulseAudio 互換)。
+KDE Plasma (X11) と PipeWire (PulseAudio 互換)。2026-12-07 の X の画面は `DISPLAY=:0` (`XAUTHORITY=/run/user/1000/gdm/Xauthority`)。以前は `:1` だったので、`xdpyinfo` で確かめてから使う。
 
 ## 出力先 (sink) を先に見る
 
@@ -20,7 +20,7 @@ paplay --device="$SINK" /usr/share/sounds/freedesktop/stereo/message.oga
 ```
 
 - `paplay` は `DISPLAY` が要らないが、tmux や SSH からは `XDG_RUNTIME_DIR=/run/user/$(id -u)` が要ることがある。
-- `canberra-gtk-play -i dialog-information` は `DISPLAY=:1` が要る。AT-SPI の警告が出ても鳴ることはある。
+- `canberra-gtk-play -i dialog-information` は `DISPLAY` が要る。AT-SPI の警告が出ても鳴ることはある。
 - `speaker-test -D pulse` は ALSA の pulse プラグインが無く失敗することがある。`paplay` を使う。
 - 効果音のファイルは `/usr/share/sounds/freedesktop/stereo/`。
 
