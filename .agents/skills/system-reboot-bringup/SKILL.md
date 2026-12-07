@@ -325,7 +325,7 @@ python3 /home/yuiseki/Workspaces/.agents/skills/owner-attention-call/scripts/cal
 ## 関連スキル
 
 - `vacuumtube`（VacuumTube の CDP 操作）
-- `audio-stt-whisper`（whisper-agent 運用）
-- `audio-speak-voicebox`（VOICEVOX + 字幕オーバーレイ）
+- `ahear`（音声コマンドの待ち受け）
+- `asay`（VOICEVOX + 字幕オーバーレイ）
 - `owner-attention-call`（ASEE を見て音声呼びかけ / ntfy を自動切替）
 - `desktop-windows-layout`（VacuumTube の右上配置など）
