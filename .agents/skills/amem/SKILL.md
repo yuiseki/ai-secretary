@@ -1,155 +1,40 @@
 ---
 name: amem
-description: |
-  Use the `amem` command to initialize, append, search, list, and review daily snapshots for local assistant memory (`.amem`). Use this when the user asks things like "log this with amem", "search memory", or "show today's context".
+description: >
+  amem コマンドで、手元の記憶 (~/.amem) に作業の記録を足す、探す、今日の分を見る。
+  作業の節目や完了の報告で `amem keep` するとき (Discord への転送を含む)、
+  「amem で記録して」「amem-discord で報告して」「記憶を検索して」「今日の文脈を見せて」と言われたときに使う。
 ---
 
-# amem CLI Skill
+# amem
 
-Run `amem` to operate local memory stored in `.amem`.
+手元の記憶 `~/.amem` を操作する CLI。作業の記録が正で、Discord への転送はその写し。
 
-## Where to run
+## 記録する (いちばん使う)
 
-- Primary: run in the project directory the user is currently working on.
-- Development fallback: use `/home/yuiseki/Workspaces/repos/amem` with `cargo run -q -- ...`.
-
-## Pre-check
-
-1. Check command availability with `amem --help`.
-2. If not available, use this fallback:
+AGENTS.md の Ongoing Logging と同じ書き方で、`.env` を読み込んでから記録する。読み込むと Discord にも転送される。
 
 ```bash
-cd /home/yuiseki/Workspaces/repos/amem
-cargo run -q -- --help
+source ~/.config/yuiclaw/.env; amem keep "<何をしたか>" --kind activity --source <codex|gemini|agy|claude>
 ```
 
-## Core commands
+- 記録は持ち主の言語 (日本語) で、何をしたかが後から分かる一文にする。
+- タスクの完了を報告するときは、報告の前に必ず記録する。
+- 細かな途中経過ごとには記録しない。節目ごと。
+- API キーや個人情報は書かない。Discord にも流れる。
 
-### 1. Initialize
+## 探す、見る
 
 ```bash
-amem init
+amem today                     # 今日の記録
+amem search "<語>" --top-k 5   # 探す (remember も同じ)
+amem context --task "<作業>"   # 作業に関係する記憶をまとめて出す
 ```
 
-- Creates the `.amem` scaffold.
-- Idempotent and non-destructive for existing files.
+検索の当たりが少なければ `amem index --rebuild`。
 
-### 2. Show active memory directory
+## 詳細
 
-```bash
-amem which
-amem which --json
-```
-
-### 3. Fast append
-
-```bash
-amem keep "Went for a walk in Tokyo"
-amem keep "Meeting note" --kind inbox
-amem keep "Retrospective note" --date 2026-02-21 --source assistant
-```
-
-### 4. Search
-
-```bash
-amem search Tokyo --top-k 5
-amem remember Tokyo --top-k 5
-amem search "tomorrow plan" --json
-```
-
-### 5. List entries
-
-```bash
-amem list
-amem ls --kind activity --limit 20
-amem list --path "activity/**" --date 2026-02-21
-```
-
-### 6. Today snapshot
-
-```bash
-amem today
-amem today --date 2026-02-21
-amem today --json
-```
-
-### 7. Structured capture (explicit)
-
-```bash
-amem capture --kind activity --text "Meeting in Shibuya"
-amem capture --kind inbox --text "Article to read later"
-```
-
-### 8. Task context assembly
-
-```bash
-amem context --task "tomorrow travel plan"
-amem context --task "weekly review" --json
-```
-
-### 9. Rebuild/search index
-
-```bash
-amem index
-amem index --rebuild
-```
-
-### 10. Watch mode
-
-```bash
-amem watch
-```
-
-### 11. Codex bridge
-
-```bash
-amem codex
-amem codex --prompt "organize today's priority tasks"
-amem codex --resume-only
-```
-
-### 12. Gemini bridge
-
-```bash
-amem gemini
-amem gemini --prompt "organize today's priority tasks"
-amem gemini --resume-only
-```
-
-### 13. Claude bridge
-
-```bash
-amem claude
-amem claude --prompt "organize today's priority tasks"
-amem claude --resume-only
-```
-
-### 14. Copilot bridge
-
-```bash
-amem copilot
-amem copilot --prompt "organize today's priority tasks"
-amem copilot --resume-only
-```
-
-## Global options
-
-- `--memory-dir <path>`: explicitly set the memory root (instead of default `~/.amem`).
-- `--json`: prefer machine-readable JSON output.
-
-## Recommended workflow
-
-1. First run: `amem init`
-2. Daily logging: `amem keep "..."`
-3. Pre-work check: `amem today`
-4. Search as needed: `amem search ...` (or `amem remember ...`)
-5. Periodic refresh: `amem index`
-
-## Troubleshooting
-
-- `amem: command not found`
-  - Use `cargo run -q -- ...` in `/home/yuiseki/Workspaces/repos/amem`.
-- Search results are sparse
-  - Run `amem index --rebuild`.
-- Need a different memory root
-  - Add `--memory-dir <abs/path/to/.amem>`.
+- サブコマンドの一覧 (get、set、triage、owner、agent、各エージェントへの橋渡し): [references/commands.md](references/commands.md)
+- Discord への転送と、記録とは別に今すぐ知らせたいとき: [references/discord-mirror.md](references/discord-mirror.md)
+- 持ち主へ直接送る、返事を待つ: `acomm` スキル
